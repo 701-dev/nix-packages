@@ -43,6 +43,7 @@
         };
         qemu-system = pkgs.callPackage ./packages/qemu-system/package.nix { };
         emacs-nox = pkgs.callPackage ./packages/emacs-nox/package.nix { };
+        wolfssl = pkgs.callPackage ./packages/wolfssl/package.nix { };
       };
       # nixpkgs' own packages, unchanged, that this cache serves as well, so
       # that a consumer configured with this cache alone needs no other
@@ -61,6 +62,7 @@
             tree-sitter
             shellcheck
             lychee
+            z3
             ;
           clang_19 = llvm.clang;
           clang-unwrapped_19 = llvm.clang-unwrapped;
@@ -194,6 +196,7 @@
             qemu-system = p.qemu-system;
           };
           emacs-nox = pkgs.callPackage ./packages/emacs-nox/test.nix { emacs-nox = p.emacs-nox; };
+          wolfssl = pkgs.callPackage ./packages/wolfssl/test.nix { wolfssl = p.wolfssl; };
           gcc-arm-eabi-export = pkgs.callPackage ./packages/gcc-elf/test.nix {
             gcc-elf = p.gcc-arm-eabi;
             export = self.exports.${system}.gcc-arm-eabi;

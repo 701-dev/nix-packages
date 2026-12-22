@@ -20,6 +20,7 @@
   # The primary --enable-XXX variant. 'all' enables most features, but causes build-errors for some software,
   # requiring to build a special variant for that software. Example: 'haproxy'
   variant ? "all",
+  portable ? false,
   extraConfigureFlags ? [ ],
   enableARMCryptoExtensions ?
     stdenv.hostPlatform.isAarch64
@@ -62,20 +63,21 @@ stdenv.mkDerivation (finalAttrs: {
 
     # Use WolfSSL's Single Precision Math with timing-resistant cryptography.
     "--enable-sp=yes${
-      lib.optionalString (stdenv.hostPlatform.isx86_64 || stdenv.hostPlatform.isAarch) ",asm"
+      lib.optionalString (!portable && (stdenv.hostPlatform.isx86_64 || stdenv.hostPlatform.isAarch)) ",asm"
     }"
     "--enable-sp-math-all"
     "--enable-harden"
   ]
-  ++ lib.optionals (stdenv.hostPlatform.isx86_64) [
+  ++ lib.optionals (!portable && stdenv.hostPlatform.isx86_64) [
     # Enable AVX/AVX2/AES-NI instructions, gated by runtime detection via CPUID.
     "--enable-intelasm"
     "--enable-aesni"
   ]
   ++ lib.optionals (stdenv.hostPlatform.isAarch64) [
     # No runtime detection under ARM and no platform function checks like for X86.
-    (if enableARMCryptoExtensions then "--enable-armasm=inline" else "--disable-armasm")
+    (if !portable && enableARMCryptoExtensions then "--enable-armasm=inline" else "--disable-armasm")
   ]
+  ++ lib.optionals portable [ "--disable-asm" ]
   ++ extraConfigureFlags;
 
   # Breaks tls13 tests on aarch64-darwin.
